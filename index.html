@@ -218,7 +218,6 @@ aside.portfolio-sidebar a[href^="tel:"] > span:last-child {
     const night=!!container.querySelector('.toggle-night')?.checked;
     const image=container.querySelector(night?'.night-img':'.day-image');
     if (!image) return;
-    container.classList.toggle('show-night',night);
     // Fetch only the selected view; the other view loads when requested.
     if(image.dataset.src&&!image.getAttribute('src')&&(container.dataset.near==='true'||image.dataset.requested==='true')) {
         image.loading='eager';
@@ -227,8 +226,11 @@ aside.portfolio-sidebar a[href^="tel:"] > span:last-child {
     }
     container.classList.toggle('has-ready-day',container.querySelector('.day-image')?.dataset.ready==='true');
     const ready=image.dataset.ready==='true',failed=image.dataset.failed==='true';
-    container.classList.toggle('render-ready',ready);
-    container.classList.toggle('render-failed',failed);
+    if(ready)container.classList.toggle('show-night',night);
+    const visible=container.querySelector(container.classList.contains('show-night')?'.night-img':'.day-image');
+    const hasVisible=visible?.dataset.ready==='true';
+    container.classList.toggle('render-ready',ready||hasVisible);
+    container.classList.toggle('render-failed',failed&&!hasVisible);
     container.setAttribute('aria-busy',String(!ready&&!failed));
     for(const [selector,on] of [['.day-label',!night],['.night-label',night]]) {
         const label=container.querySelector(selector);
@@ -239,7 +241,18 @@ window.portfolioImageLoaded=async function(image) {
     if(image.dataset.ready==='true')return;
     try{if(image.decode)await image.decode();}catch(e){if(!image.naturalWidth)return portfolioImageFailed(image);}
     image.dataset.ready='true';delete image.dataset.failed;
-    portfolioRefresh(image.closest('.render-container'));
+    const host=image.closest('.render-container');
+    portfolioRefresh(host);
+    // Warm the alternate view after the day image has appeared, at low priority.
+    if(image.classList.contains('day-image')&&!host.dataset.nightPreloadScheduled){
+        host.dataset.nightPreloadScheduled='true';
+        setTimeout(()=>{
+            const alternate=host.querySelector('.night-img');
+            if(host.dataset.near==='true'&&alternate?.dataset.src&&!alternate.getAttribute('src')){
+                alternate.loading='eager';alternate.fetchPriority='low';alternate.src=alternate.dataset.src;
+            }
+        },1500);
+    }
 };
 window.portfolioImageFailed=function(image) {
     image.dataset.failed='true';portfolioRefresh(image.closest('.render-container'));
@@ -394,7 +407,7 @@ window.portfolioObserve=function(){
 #scroll-container .render-container .day-image[data-ready="true"] {opacity:1!important;z-index:0;}
 #scroll-container .render-container .night-img {z-index:1;}
 /* A short decode should not flash a loading overlay over an existing view. */
-#scroll-container .has-ready-day:not(.render-ready) .render-loading {animation:wait-for-night .18s linear;}
+#scroll-container .has-ready-day .render-loading {opacity:0!important;visibility:hidden!important;animation:none!important;}
 @keyframes wait-for-night {from {opacity:0;visibility:hidden;} to {opacity:0;visibility:hidden;}}
 </style>
 <style id="touch-tour-scroll">
