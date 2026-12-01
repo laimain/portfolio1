@@ -12,27 +12,7 @@
 <!-- FontAwesome for precise UI icons -->
 <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet"/>
 <!-- Tailwind CSS -->
-<script src="https://cdn.tailwindcss.com"></script>
-<script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            black: '#070707',
-                            dark: '#111',
-                            gray: '#888',
-                            light: '#EAEAEA',
-                            white: '#FFFFFF',
-                        }
-                    }
-                }
-            }
-        }
-    </script>
+
 <style>
         body {
             background-color: #070707;
@@ -239,11 +219,11 @@ aside.portfolio-sidebar a[href^="tel:"] > span:last-child {
     const image=container.querySelector(night?'.night-img':'.day-image');
     if (!image) return;
     container.classList.toggle('show-night',night);
-    // Prepare both views together as the card approaches the viewport.
-    for(const candidate of container.querySelectorAll('.day-image, .night-img')) {
-        if(candidate.dataset.src&&!candidate.getAttribute('src')&&(container.dataset.near==='true'||image.dataset.requested==='true')) {
-            candidate.loading='eager'; candidate.src=candidate.dataset.src;
-        }
+    // Fetch only the selected view; the other view loads when requested.
+    if(image.dataset.src&&!image.getAttribute('src')&&(container.dataset.near==='true'||image.dataset.requested==='true')) {
+        image.loading='eager';
+        if(image.id==='loading-image-0')image.fetchPriority='high';
+        image.src=image.dataset.src;
     }
     container.classList.toggle('has-ready-day',container.querySelector('.day-image')?.dataset.ready==='true');
     const ready=image.dataset.ready==='true',failed=image.dataset.failed==='true';
@@ -442,6 +422,8 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
     font-size: 1.125rem;
 }
 </style>
+<link rel="stylesheet" href="assets/site-20261201.css"/>
+<link rel="preload" as="image" href="assets/embedded/loading-data-0.jpg" fetchpriority="high"/>
 </head>
 <body class="antialiased selection:bg-brand-white selection:text-brand-black">
 <main class="relative grid grid-cols-1 lg:grid-cols-12 min-h-screen">
@@ -1126,6 +1108,7 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
 <script type="text/plain" id="panorama-data-coastal-0">assets/embedded/panorama-data-coastal-0.jpg</script>
 <script type="text/plain" id="panorama-data-coastal-1">assets/embedded/panorama-data-coastal-1.jpg</script>
 <script>document.querySelectorAll('.portfolio-panorama').forEach(host=>{
+ const initialize=()=>{
  const canvas=host.querySelector('canvas'),status=host.querySelector('.panorama-status');
  const gl=canvas.getContext('webgl',{alpha:false,antialias:false});
  if(!gl){status.textContent='Просмотр 360° недоступен в этом браузере';return;}
@@ -1158,6 +1141,12 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
  canvas.addEventListener('keydown',e=>{if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','+','=','-','0'].includes(e.key))return;e.preventDefault();if(e.key==='ArrowLeft')yaw-=.1;if(e.key==='ArrowRight')yaw+=.1;if(e.key==='ArrowUp')pitch=clamp(pitch+.1,-1.45,1.45);if(e.key==='ArrowDown')pitch=clamp(pitch-.1,-1.45,1.45);if(['+','='].includes(e.key))fov=clamp(fov-5,35,100);if(e.key==='-')fov=clamp(fov+5,35,100);if(e.key==='0'){yaw=pitch=0;fov=75;}draw();});
  host.querySelectorAll('[data-pano]').forEach(button=>button.addEventListener('click',async()=>{const action=button.dataset.pano;if(action==='in')fov=clamp(fov-10,35,100);if(action==='out')fov=clamp(fov+10,35,100);if(action==='reset'){yaw=pitch=0;fov=75;}if(action==='full'){try{if(document.fullscreenElement)await document.exitFullscreen();else if(host.requestFullscreen)await host.requestFullscreen();else host.classList.toggle('panorama-expanded');}catch{host.classList.toggle('panorama-expanded');}}draw();}));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){host.classList.remove('panorama-expanded');draw();}});new ResizeObserver(draw).observe(host);document.addEventListener('fullscreenchange',draw);
+ };
+ if(!('IntersectionObserver' in window)){initialize();return;}
+ const activation=new IntersectionObserver(entries=>{
+  if(entries.some(entry=>entry.isIntersecting)){activation.disconnect();initialize();}
+ },{rootMargin:'300px'});
+ activation.observe(host);
 });
 </script>
 
