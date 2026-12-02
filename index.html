@@ -437,6 +437,8 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
 </style>
 <link rel="stylesheet" href="assets/site-20261201.css"/>
 <link rel="preload" as="image" href="assets/embedded/loading-data-0.jpg" fetchpriority="high"/>
+<style id="render-image-interaction">.render-container,.render-container img,.portfolio-panorama canvas{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;}
+.render-container::after{content:"";position:absolute;inset:0;z-index:2;}</style>
 </head>
 <body class="antialiased selection:bg-brand-white selection:text-brand-black">
 <main class="relative grid grid-cols-1 lg:grid-cols-12 min-h-screen">
@@ -619,8 +621,8 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
 <span class="text-[10px] uppercase tracking-widest font-bold text-white/40 night-label transition-colors">Ночь</span>
 </div>
 <div class="w-full h-full relative transition-transform duration-[1.2s] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]">
-<img alt="OLEA · Коттеджный посёлок, главный фасад" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 day-image" id="loading-image-46" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
-<img alt="OLEA · Коттеджный посёлок, главный фасад" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 night-img opacity-0" id="loading-image-47" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
+<img alt="OLEA · Коттеджный посёлок, терраса" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 day-image" id="loading-image-48" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
+<img alt="OLEA · Коттеджный посёлок, терраса" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 night-img opacity-0" id="loading-image-49" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
 </div>
 </div>
 <div class="render-container relative w-full h-[50vh] md:h-[70vh] bg-brand-dark overflow-hidden" aria-busy="true">
@@ -634,8 +636,8 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
 <span class="text-[10px] uppercase tracking-widest font-bold text-white/40 night-label transition-colors">Ночь</span>
 </div>
 <div class="w-full h-full relative transition-transform duration-[1.2s] ease-[cubic-bezier(0.25,0.46,0.45,0.94)]">
-<img alt="OLEA · Коттеджный посёлок, терраса" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 day-image" id="loading-image-48" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
-<img alt="OLEA · Коттеджный посёлок, терраса" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 night-img opacity-0" id="loading-image-49" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
+<img alt="OLEA · Коттеджный посёлок, главный фасад" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 day-image" id="loading-image-46" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
+<img alt="OLEA · Коттеджный посёлок, главный фасад" class="absolute inset-0 w-full h-full object-contain lg:object-cover transition-all duration-700 z-0 night-img opacity-0" id="loading-image-47" loading="lazy" decoding="async" onload="portfolioImageLoaded(this)" onerror="portfolioImageFailed(this)"/>
 </div>
 </div>
 </article>
@@ -1250,5 +1252,14 @@ aside.portfolio-sidebar a[href="https://t.me/laimain"] > span:first-child > i {
 <script type="text/plain" id="loading-data-47">assets/olea/front-night-original.png</script><script>portfolioRegister(47);</script>
 <script type="text/plain" id="loading-data-48">assets/olea/terrace-day.png</script><script>portfolioRegister(48);</script>
 <script type="text/plain" id="loading-data-49">assets/olea/terrace-night.png</script><script>portfolioRegister(49);</script>
+<script id="render-image-interaction-controller">
+document.querySelectorAll('.render-container img').forEach(image=>{image.draggable=false;});
+document.addEventListener('contextmenu',event=>{
+ if(event.target instanceof Element && event.target.closest('.portfolio-panorama canvas'))event.preventDefault();
+});
+document.addEventListener('dragstart',event=>{
+ if(event.target instanceof Element && event.target.closest('.render-container img,.portfolio-panorama canvas'))event.preventDefault();
+});
+</script>
 </body>
 </html>
